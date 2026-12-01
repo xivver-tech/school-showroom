@@ -1,0 +1,64 @@
+@import url("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Noto+Naskh+Arabic:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,560;8..60,650&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Source Serif 4", "Iowan Old Style", serif;
+  --font-sans: "Atkinson Hyperlegible", "Segoe UI", sans-serif;
+  --font-mono: "Atkinson Hyperlegible", ui-sans-serif, sans-serif;
+
+  --color-bg: #f4f0e6;
+  --color-surface: #fffdf8;
+  --color-elevated: #efeae0;
+  --color-fg: #1c1915;
+  --color-muted: #5e584e;
+  --color-faint: #8a8376;
+  --color-accent: #8f2d12;
+  --color-border: rgb(28 25 21 / 14%);
+  --color-line: rgb(28 25 21 / 28%);
+
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html,
+  body,
+  #app {
+    height: 100%;
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  html[lang="ar"] body {
+    font-family: "Noto Naskh Arabic", var(--font-sans);
+  }
+}
+
+.dark-room {
+  --color-bg: #10110f;
+  --color-surface: #1a1c18;
+  --color-elevated: #242820;
+  --color-fg: #efeae0;
+  --color-muted: #b7b1a4;
+  --color-faint: #7d786e;
+  --color-accent: #e7d7a8;
+  --color-border: rgb(239 234 224 / 16%);
+  color: var(--color-fg);
+  background: var(--color-bg);
+}
+
+.rule {
+  height: 1px;
+  background: var(--color-fg);
+}
