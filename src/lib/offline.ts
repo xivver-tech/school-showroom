@@ -1,35 +1,45 @@
 export type Line = { who: string; text: string };
 
-const HEAR: Record<string, (m: string) => Line[]> = {
-  en: (m) => [
-    { who: "Avery", text: `The motion is plain enough to try: “${m}” A rule you can say out loud is a rule you can enforce.` },
-    { who: "Marlow", text: "A rule this wide gets ignored in the first week. Name the hour, the place, and the exception, or it is a slogan." },
-    { who: "Clerk", text: "Nothing in the motion is a number. There is no count of phones, grades, or late arrivals to check." },
-    { who: "Chair", text: "Lean: run it for one term. Write down every exception. If the list is longer than the rule, drop the rule." },
-  ],
-  es: (m) => [
-    { who: "Avery", text: `La moción se puede probar tal cual: «${m}» Una norma que se dice en voz alta se puede aplicar.` },
-    { who: "Marlow", text: "Una norma tan ancha se ignora la primera semana. Di la hora, el lugar y la excepción, o es un lema." },
-    { who: "Clerk", text: "La moción no trae un número. No hay recuento de móviles, notas ni retrasos que comprobar." },
-    { who: "Chair", text: "Inclinación: un trimestre. Anota cada excepción. Si la lista es más larga que la norma, se retira." },
-  ],
-  fr: (m) => [
-    { who: "Avery", text: `La motion peut s’essayer telle quelle : « ${m} » Une règle dite à voix haute peut s’appliquer.` },
-    { who: "Marlow", text: "Une règle aussi large est ignorée dès la première semaine. Heure, lieu, exception — sinon c’est un slogan." },
-    { who: "Clerk", text: "Aucun chiffre dans la motion. Rien à compter : ni téléphones, ni notes, ni retards." },
-    { who: "Chair", text: "Pente : un trimestre. Noter chaque exception. Si la liste dépasse la règle, on retire la règle." },
-  ],
-  ar: (m) => [
-    { who: "Avery", text: `يمكن تجربة الطلب كما هو: «${m}» القاعدة التي تُقال بصوت عالٍ يمكن تطبيقها.` },
-    { who: "Marlow", text: "قاعدة بهذا الاتساع تُهمل في الأسبوع الأول. حدّد الساعة والمكان والاستثناء، وإلا فهي شعار." },
-    { who: "Clerk", text: "لا رقم في الطلب. لا إحصاء للهواتف ولا للدرجات ولا للتأخر." },
-    { who: "Chair", text: "الميل: فصل واحد. سجّل كل استثناء. إن طالت القائمة على القاعدة، تُسحب القاعدة." },
-  ],
-};
+const WHO = {
+  en: ["Judge 1", "Judge 2", "Judge 3"],
+  es: ["Juez 1", "Juez 2", "Juez 3"],
+  fr: ["Juge 1", "Juge 2", "Juge 3"],
+  ar: ["القاضي 1", "القاضي 2", "القاضي 3"],
+} as const;
 
 export function printedHearing(motion: string, lang: string): Line[] {
-  const build = HEAR[lang] ?? HEAR.en;
-  return build(motion);
+  const who = WHO[lang as keyof typeof WHO] ?? WHO.en;
+  const words = motion.split(/\s+/).filter((w) => w.length > 2);
+  const head = words[0] ?? motion;
+  const tail = words[words.length - 1] ?? motion;
+  const long = words.length > 10;
+  const side = long ? who[1] : who[0];
+  if (lang === "es") {
+    return [
+      { who: who[0], text: `Fallo a favor. «${motion}» se puede aplicar. La palabra que sostiene el caso es «${head}»: eso es lo que se puede vigilar en un pasillo.` },
+      { who: who[1], text: `Disiento de ${who[0]}. Trata «${tail}» como si fuera un hecho. Es una preferencia. Un tribunal no prohíbe un hábito solo porque la frase suena firme.` },
+      { who: who[2], text: `Divido el fallo. ${who[0]} gana si hay lugar y hora. ${who[1]} gana si solo hay un enfado. En esta redacción me quedo con ${side}, porque «${head}» ${long ? "es demasiado amplio para una norma" : "sí nombra una conducta"}.` },
+    ];
+  }
+  if (lang === "fr") {
+    return [
+      { who: who[0], text: `Je tiens pour. « ${motion} » peut s’appliquer. Le mot qui porte l’affaire est « ${head} » : c’est ce qu’on peut surveiller dans un couloir.` },
+      { who: who[1], text: `Je m’oppose à ${who[0]}. Il traite « ${tail} » comme un fait. C’est un goût. Un tribunal n’interdit pas une habitude parce que la phrase sonne ferme.` },
+      { who: who[2], text: `Je partage. ${who[0]} gagne s’il y a un lieu et une heure. ${who[1]} gagne si ce n’est qu’une humeur. Sur ce texte, je suis ${side}, parce que « ${head} » ${long ? "est trop large pour une règle" : "nomme bien une conduite"}.` },
+    ];
+  }
+  if (lang === "ar") {
+    return [
+      { who: who[0], text: `أحكم مع الطلب. «${motion}» يمكن تطبيقه. الكلمة التي تحمل القضية هي «${head}»: هذا ما يمكن مراقبته في الممر.` },
+      { who: who[1], text: `أخالف ${who[0]}. يعامل «${tail}» كأنها حقيقة. هي ميل. المحكمة لا تمنع عادة لأن الجملة تبدو حازمة.` },
+      { who: who[2], text: `أقسم الحكم. ${who[0]} يفوز إن وُجد مكان وساعة. ${who[1]} يفوز إن كان الكلام مجرد انزعاج. في هذه الصياغة أقف مع ${side}، لأن «${head}» ${long ? "أوسع من أن تكون قاعدة" : "تسمّي سلوكًا بعينه"}.` },
+    ];
+  }
+  return [
+    { who: who[0], text: `I hold for the motion. “${motion}” can be enforced. The word that carries the case is “${head}”: that is the behavior you can actually watch in a hallway.` },
+    { who: who[1], text: `I dissent from ${who[0]}. They treat “${tail}” as if it were a fact. It is a preference. A bench does not ban a habit because the sentence sounds firm.` },
+    { who: who[2], text: `I split it. ${who[0]} wins if the line names a place and an hour. ${who[1]} wins if it only names a mood. On this wording I side with ${side}, because “${head}” ${long ? "is too wide to be a rule" : "does name a conduct"}.` },
+  ];
 }
 
 export function printedNotes(source: string): { summary: string; notes: string[]; actions: string[] } {
@@ -47,30 +57,55 @@ export function printedNotes(source: string): { summary: string; notes: string[]
 }
 
 export function printedBrief(topic: string, mins: number, lang: string): string {
-  const beats = Math.max(3, Math.round(mins / 2));
-  const lines: string[] = [];
-  const open: Record<string, string> = {
-    en: `This is a ${mins}-minute read on ${topic}. Slow down. One idea at a time.`,
-    es: `Lectura de ${mins} minutos sobre ${topic}. Despacio. Una idea cada vez.`,
-    fr: `Lecture de ${mins} minutes sur ${topic}. Lentement. Une idée à la fois.`,
-    ar: `قراءة من ${mins} دقائق عن ${topic}. ببطء. فكرة واحدة في كل مرة.`,
+  const angles: Record<string, string[]> = {
+    en: [
+      `Start with ${topic} as a person would explain it to a friend, not a textbook.`,
+      `Name one thing everyone already gets wrong about ${topic}.`,
+      `Give a scene from school: a hallway, a class, a bus. Put ${topic} in that scene.`,
+      `Who gains if ${topic} stays the way it is? Who pays?`,
+      `What would you count for a week if you wanted proof, not a vibe?`,
+      `A classmate disagrees. Repeat their best sentence, then answer only that sentence.`,
+      `Cut the jargon. If a younger sibling cannot follow, the line is not finished.`,
+      `End by saying what you would still not bet on.`,
+    ],
+    es: [
+      `Empieza ${topic} como se lo contarías a un amigo, no como un libro.`,
+      `Di una cosa que casi todos entienden mal de ${topic}.`,
+      `Una escena del instituto: pasillo, clase, autobús. Mete ${topic} ahí.`,
+      `¿Quién gana si ${topic} sigue igual? ¿Quién paga?`,
+      `¿Qué contarías una semana si quisieras una prueba, no una sensación?`,
+      `Un compañero no está de acuerdo. Repite su mejor frase y contesta solo a esa.`,
+      `Sin jerga. Si un hermano menor no lo sigue, la frase no está lista.`,
+      `Cierra con lo que aún no apostarías.`,
+    ],
+    fr: [
+      `Commence ${topic} comme à un ami, pas comme un manuel.`,
+      `Une chose que presque tout le monde se trompe sur ${topic}.`,
+      `Une scène d’école : couloir, cours, bus. Place ${topic} dedans.`,
+      `Qui gagne si ${topic} ne change pas ? Qui paie ?`,
+      `Que compterais-tu une semaine pour avoir une preuve, pas une impression ?`,
+      `Un camarade n’est pas d’accord. Répète sa meilleure phrase, réponds seulement à elle.`,
+      `Sans jargon. Si un plus jeune ne suit pas, la phrase n’est pas finie.`,
+      `Finis par ce que tu ne parierais pas encore.`,
+    ],
+    ar: [
+      `ابدأ ${topic} كما تشرحه لصديق، لا كما في كتاب.`,
+      `شيء واحد يخطئ فيه الجميع عن ${topic}.`,
+      `مشهد من المدرسة: ممر، حصة، حافلة. ضع ${topic} فيه.`,
+      `من يربح إن بقي ${topic} كما هو؟ ومن يدفع؟`,
+      `ماذا تعدّ لأسبوع إن أردت دليلًا لا إحساسًا؟`,
+      `زميل يعارض. أعد جملته الأقوى ثم أجب عنها فقط.`,
+      `بلا مصطلحات. إن لم يفهمها أخ أصغر، فالجملة ناقصة.`,
+      `اختم بما لا تزال لا تراهن عليه.`,
+    ],
   };
-  lines.push(open[lang] ?? open.en);
-  for (let i = 1; i <= beats; i++) {
-    const line: Record<string, string> = {
-      en: `Beat ${i}. Stay with ${topic}. Say what you know, then the part you are unsure about, then one example a classmate would recognize.`,
-      es: `Tiempo ${i}. Quédate en ${topic}. Lo que sabes, lo que dudas, y un ejemplo que un compañero reconocería.`,
-      fr: `Temps ${i}. Reste sur ${topic}. Ce que tu sais, ce dont tu doutes, et un exemple qu’un camarade reconnaît.`,
-      ar: `المقطع ${i}. ابقَ عند ${topic}. ما تعرفه، وما تشك فيه، ومثال يعرفه زميلك.`,
-    };
-    lines.push(line[lang] ?? line.en);
-  }
-  const end: Record<string, string> = {
-    en: `Stop there. What would change your mind about ${topic}?`,
-    es: `Para aquí. ¿Qué te haría cambiar de idea sobre ${topic}?`,
-    fr: `Arrête-toi. Qu’est-ce qui te ferait changer d’avis sur ${topic} ?`,
-    ar: `قف هنا. ما الذي يغيّر رأيك في ${topic}؟`,
+  const pack = angles[lang] ?? angles.en;
+  const count = mins <= 8 ? 4 : mins <= 15 ? 6 : 8;
+  const close: Record<string, string> = {
+    en: `Stop. What would change your mind about ${topic}?`,
+    es: `Para. ¿Qué te haría cambiar de idea sobre ${topic}?`,
+    fr: `Stop. Qu’est-ce qui changerait ton avis sur ${topic} ?`,
+    ar: `قف. ما الذي يغيّر رأيك في ${topic}؟`,
   };
-  lines.push(end[lang] ?? end.en);
-  return lines.join("\n\n");
+  return [...pack.slice(0, count), close[lang] ?? close.en].join("\n\n");
 }

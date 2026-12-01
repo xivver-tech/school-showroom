@@ -94,16 +94,12 @@ export function LatticeApp() {
   };
 
   const chip = (active: boolean) =>
-    `h-9 rounded-full border px-3 font-mono text-[11px] tracking-wide transition-colors duration-150 ${
-      active
-        ? "border-accent bg-accent text-bg"
-        : "border-border bg-bg/70 text-muted hover:text-fg"
-    }`;
+    `h-9 border px-3 text-[12px] ${active ? "border-fg bg-fg text-bg" : "border-fg/20 bg-surface text-muted"}`;
 
   const logLines = useMemo(() => log, [log]);
 
   return (
-    <div className="dark-room relative h-dvh w-full overflow-hidden bg-bg text-fg">
+    <div className="relative h-dvh w-full overflow-hidden bg-bg text-fg">
       <FieldCanvas onStats={setStats} />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,var(--color-bg)_100%)]" />
 
@@ -111,11 +107,10 @@ export function LatticeApp() {
         <>
           <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-4 sm:p-5">
             <div className="pointer-events-auto">
-              <p className="font-mono text-[11px] tracking-[0.22em] text-muted uppercase">
-                <Link to="/" className="pointer-events-auto hover:text-fg">
+              <p className="text-[12px] tracking-[0.14em] text-accent uppercase">
+                <Link to="/" className="hover:text-fg">
                   Desk
                 </Link>
-                {" · "}Field lab
               </p>
               <h1 className="font-display text-3xl leading-tight tracking-[-0.03em] sm:text-4xl">
                 Lattice
@@ -123,7 +118,7 @@ export function LatticeApp() {
               <p className="mt-1 max-w-[16rem] text-sm text-muted text-pretty">
                 Looks like a solver. It is a spring field with a lot of switches.
               </p>
-              <div className="mt-3 w-[11rem] rounded-lg border border-border bg-surface/85 px-3 py-2 font-mono text-[11px] text-muted">
+              <div className="mt-3 w-[11rem] border border-fg/15 bg-surface/90 px-3 py-2 text-[12px] text-muted">
                 <Row k="nodes" v={String(stats.particles)} />
                 <Row k="edges" v={String(stats.links)} />
                 <Row k="energy" v={stats.energy.toFixed(1)} />
@@ -132,7 +127,7 @@ export function LatticeApp() {
             </div>
           </header>
 
-          <aside className="pointer-events-none absolute bottom-36 left-4 hidden max-w-[240px] font-mono text-[10px] leading-5 text-faint sm:block">
+          <aside className="pointer-events-none absolute bottom-36 left-4 hidden max-w-[240px] text-[12px] leading-5 text-faint sm:block">
             {logLines.map((line, i) => (
               <div key={`${i}-${line}`}>{line}</div>
             ))}
@@ -144,14 +139,14 @@ export function LatticeApp() {
       <button
         type="button"
         onClick={() => setPanel((v) => !v)}
-        className="absolute top-4 right-4 z-20 hidden h-11 rounded-md border border-border bg-surface px-3 font-mono text-[11px] text-muted sm:block"
+        className="absolute top-4 right-4 z-20 hidden h-11 border border-fg/20 bg-surface px-3 text-[13px] text-muted sm:block"
       >
         {panel ? "Hide console" : "Console"}
       </button>
 
       {panel && lab.hud && (
-        <section className="absolute top-16 right-4 z-20 hidden w-[280px] overflow-y-auto rounded-xl border border-border bg-surface/95 p-3 sm:block max-h-[calc(100dvh-8rem)]">
-          <p className="font-mono text-[10px] tracking-[0.18em] text-muted uppercase">Layout</p>
+        <section className="absolute top-16 right-4 z-20 hidden w-[280px] max-h-[calc(100dvh-8rem)] overflow-y-auto border border-fg/15 bg-surface/95 p-3 sm:block">
+          <p className="text-[12px] tracking-[0.12em] text-accent uppercase">Layout</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {LAYOUTS.map((l) => (
               <button key={l.id} type="button" className={chip(lab.layout === l.id)} onClick={() => lab.setLayout(l.id)}>
@@ -160,7 +155,7 @@ export function LatticeApp() {
             ))}
           </div>
 
-          <p className="mt-4 font-mono text-[10px] tracking-[0.18em] text-muted uppercase">Pointer</p>
+          <p className="mt-4 text-[12px] tracking-[0.12em] text-accent uppercase">Pointer</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {POINTERS.map((p) => (
               <button key={p.id} type="button" className={chip(lab.pointer === p.id)} onClick={() => lab.setPointer(p.id)}>
@@ -169,7 +164,7 @@ export function LatticeApp() {
             ))}
           </div>
 
-          <p className="mt-4 font-mono text-[10px] tracking-[0.18em] text-muted uppercase">Skin</p>
+          <p className="mt-4 text-[12px] tracking-[0.12em] text-accent uppercase">Skin</p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             {SKINS.map((p) => (
               <button key={p.id} type="button" className={chip(lab.skin === p.id)} onClick={() => lab.setSkin(p.id)}>
@@ -178,7 +173,7 @@ export function LatticeApp() {
             ))}
           </div>
 
-          <label className="mt-4 flex items-center justify-between font-mono text-[11px] text-muted">
+          <label className="mt-4 flex items-center justify-between text-[13px] text-muted">
             Density
             <span className="tabular-nums text-fg">{Math.round(280 + lab.density * 520)}</span>
           </label>
@@ -192,7 +187,7 @@ export function LatticeApp() {
             className="mt-1 w-full accent-accent"
           />
 
-          <label className="mt-3 flex items-center justify-between font-mono text-[11px] text-muted">
+          <label className="mt-3 flex items-center justify-between text-[13px] text-muted">
             Stiffness
             <span className="tabular-nums text-fg">{lab.stiffness.toFixed(2)}</span>
           </label>
@@ -240,7 +235,7 @@ export function LatticeApp() {
 
       <div className="absolute inset-x-0 bottom-0 z-20 p-3 sm:p-5">
         <form
-          className="mx-auto flex max-w-xl flex-col gap-2 rounded-xl border border-border bg-surface/92 p-3 sm:flex-row sm:items-center"
+          className="mx-auto flex max-w-xl flex-col gap-2 border border-fg/15 bg-surface/95 p-3 sm:flex-row sm:items-center"
           onSubmit={(e) => {
             e.preventDefault();
             apply(draft);
@@ -256,11 +251,11 @@ export function LatticeApp() {
             maxLength={18}
             placeholder="Type a word"
             autoComplete="off"
-            className="h-11 min-w-0 flex-1 rounded-md border border-border bg-elevated px-3 text-base text-fg outline-none placeholder:text-faint focus:border-accent"
+            className="h-11 min-w-0 flex-1 border border-fg/20 bg-bg px-3 text-base text-fg outline-none placeholder:text-faint focus:border-accent"
           />
           <button
             type="submit"
-            className="h-11 shrink-0 rounded-md bg-accent px-5 text-sm font-medium text-bg transition-transform duration-150 ease-[var(--ease-out)] hover:opacity-90 active:scale-[0.98]"
+            className="h-11 shrink-0 bg-fg px-5 text-sm font-bold text-bg active:scale-[0.96]"
           >
             Form field
           </button>
@@ -271,7 +266,7 @@ export function LatticeApp() {
               key={p}
               type="button"
               onClick={() => apply(p)}
-              className="h-10 shrink-0 rounded-full border border-border bg-bg/70 px-3.5 font-mono text-[11px] tracking-wide text-muted hover:text-fg"
+              className="h-10 shrink-0 border border-fg/20 bg-surface px-3 text-[13px] text-muted"
             >
               {p}
             </button>
@@ -314,9 +309,7 @@ function Toggle({ label, on, onClick }: { label: string; on: boolean; onClick: (
     <button
       type="button"
       onClick={onClick}
-      className={`h-9 rounded-md border font-mono text-[11px] ${
-        on ? "border-accent bg-elevated text-fg" : "border-border text-muted"
-      }`}
+      className={`h-9 border text-[12px] ${on ? "border-fg bg-fg text-bg" : "border-fg/20 text-muted"}`}
     >
       {label}
     </button>

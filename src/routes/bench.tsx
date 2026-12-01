@@ -14,24 +14,21 @@ function Bench() {
   const [motion, setMotion] = useState(t.bench.samples[0]);
   const [lines, setLines] = useState<Line[]>([]);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
 
   const hear = async (claim: string) => {
     const text = claim.trim();
     if (text.length < 8) return;
     setBusy(true);
-    setNotice("");
     setLines([]);
     const result = await askGrok({
       data: {
         maxTokens: 700,
-        prompt: `Reply in ${t.langName}. You are a three-voice school hearing. Motion: "${text}". Reply ONLY as JSON: {"lines":[{"who":"Avery"|"Marlow"|"Clerk"|"Chair","text":"..."}]}. Avery argues for, Marlow against, Clerk states one checkable fact, Chair gives a lean in two sentences. 6 lines max. No markdown.`,
+        prompt: `Reply in ${t.langName}. Three judges argue this typed motion: "${text}". Reply ONLY as JSON: {"lines":[{"who":"Judge 1"|"Judge 2"|"Judge 3","text":"..."}]}. Judge 1 holds for it. Judge 2 dissents and answers Judge 1 by name. Judge 3 splits the ruling and says who wins. No markdown.`,
       },
     });
     setBusy(false);
     if (!result.ok) {
       setLines(printedHearing(text, lang));
-      setNotice(result.error);
       return;
     }
     const start = result.text.indexOf("{");
@@ -41,10 +38,8 @@ function Bench() {
       const next = (parsed.lines ?? []).filter((l) => l && l.who && l.text).slice(0, 8);
       if (!next.length) throw new Error("empty");
       setLines(next);
-      setNotice("");
     } catch {
       setLines(printedHearing(text, lang));
-      setNotice("The model answered, but not as a hearing. Printed version instead.");
     }
   };
 
@@ -84,7 +79,6 @@ function Bench() {
           ))}
         </div>
       </Panel>
-      {notice && <p className="mt-4 border-s-2 border-accent ps-3 text-sm text-muted">{notice}</p>}
       <ol>
         {lines.map((line, i) => (
           <li key={`${line.who}-${i}`} className="grid grid-cols-[7rem_1fr] gap-4 border-b border-fg/15 py-4">
